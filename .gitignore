@@ -1,0 +1,53 @@
+# Dependencies and build output
+node_modules/
+.pnp/
+.next/
+out/
+build/
+.gradle/
+*.class
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+application-local.yaml
+
+# IDE and OS files
+.DS_Store
+._*
+__MACOSX/
+.idea/
+.vscode/
+*.iml
+
+# Logs and uploads
+*.log
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Frontend tooling
+fe/.next/
+fe/node_modules/
+.vercel/
+
+# macOS
+.DS_Store
+._*
+
+# Frontend
+fe/node_modules/
+fe/.next/
+fe/.env.local
+fe/.env
+npm-debug.log*
+
+# Backend
+backend/.gradle/
+backend/**/build/
+backend/.env
+
+# IDE
+.idea/
+*.iml

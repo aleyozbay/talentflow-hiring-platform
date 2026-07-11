@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: talentflow
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/talentflow}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:change-me}
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: ${JPA_SHOW_SQL:false}
+  liquibase:
+    enabled: true
+    change-log: classpath:db.changelog-master.xml
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+logging:
+  level:
+    org.springframework.web: ${WEB_LOG_LEVEL:INFO}
+    org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}
+
+server:
+  port: ${SERVER_PORT:8080}

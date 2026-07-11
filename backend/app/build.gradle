@@ -1,0 +1,124 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.liquibase.gradle' version '2.1.1'
+    id 'jacoco'
+    id 'org.sonarqube' version '5.0.0.4638'
+}
+
+group = 'com.smartict.hr.app'
+version = '1.0.0'
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+jacoco {
+    toolVersion = "0.8.10"
+}
+
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+dependencies {
+    implementation 'com.auth0:java-jwt:4.4.0'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.postgresql:postgresql:42.7.3'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.h2database:h2'
+    annotationProcessor 'org.projectlombok:lombok'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5' // for JSON parser
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.liquibase:liquibase-core'
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation project(':common')
+    implementation project(':security')
+    implementation project(':base')
+    implementation project(":uploadfile")
+
+    // QueryDSL
+    implementation 'com.querydsl:querydsl-jpa:5.1.0:jakarta'
+    annotationProcessor 'com.querydsl:querydsl-apt:5.1.0:jakarta'
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+}
+
+liquibase {
+    activities {
+        main {
+            changelogFile 'src/main/resources/db/changelog-master.yaml' // doğru yolu yaz!
+            url System.getenv('DB_URL') ?: 'jdbc:postgresql://localhost:5432/talentflow'
+            username System.getenv('DB_USERNAME') ?: 'postgres'
+            password System.getenv('DB_PASSWORD') ?: 'change-me'
+        }
+    }
+    runList = 'main'
+}
+test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+sonarqube {
+    properties {
+        property "sonar.projectKey", "talentflowHRApp"
+        property "sonar.projectName", "TalentFlow HR App"
+        property "sonar.host.url", "http://localhost:9000"
+        //property "sonar.login", "admin"   // or your generated token (recommended)
+        def sonarToken = System.getenv("SONAR_TOKEN")
+        if (sonarToken) property "sonar.token", sonarToken
+        property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
+    }
+
+}
+
+task serviceTest(type: Test) {
+    description = "Runs unit tests for service classes only"
+    group = "verification"
+
+    // Use the normal test classes and classpath
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+
+    // Only include test classes inside any package named 'service'
+    include '**/service/**/*Test*.class'
+
+
+    useJUnitPlatform()
+}
+jacocoTestReport {
+    dependsOn serviceTest
+    executionData(serviceTest)
+    reports {
+        xml.required = true
+        html.required = true
+    }
+
+}
+
+
+

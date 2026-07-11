@@ -1,0 +1,10 @@
+rootProject.name = 'backend'
+
+include 'security'
+include 'content'
+include 'common'
+include 'app'
+include 'base'
+include 'uploadfile'
+
+

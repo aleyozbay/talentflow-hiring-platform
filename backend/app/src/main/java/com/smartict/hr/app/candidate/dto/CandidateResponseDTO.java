@@ -1,0 +1,19 @@
+package com.smartict.hr.app.candidate.dto;
+
+import com.smartict.hr.base.dto.ResponseDTO;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class CandidateResponseDTO extends ResponseDTO {
+    private String firstName;
+    private String lastName;
+    private String phone;
+    private String address;
+    private String email;
+    private String applicationType;
+    private String applicationTitle;
+    private Boolean accepted;
+
+}

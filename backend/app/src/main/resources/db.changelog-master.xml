@@ -1,0 +1,925 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.4.xsd">
+
+    <!-- ========================================================= -->
+    <!-- 1. USERS (BaseEntity + User fields)                       -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-01-create-users" author="SammaErdogan">
+        <createTable tableName="users">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity audit sütunları -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- User özgün alanları -->
+            <column name="username" type="VARCHAR(255)"/>
+            <column name="password" type="VARCHAR(255)"/>
+            <column name="role" type="VARCHAR(50)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 2. CANDIDATE                                              -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-02-create-candidate" author="SammaErdogan">
+        <createTable tableName="candidate">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(255)"/>
+            <column name="last_name" type="VARCHAR(255)"/>
+            <column name="phone" type="VARCHAR(50)"/>
+            <column name="address" type="VARCHAR(255)"/>
+            <column name="cv_url" type="VARCHAR(255)"/>
+            <column name="kvkk" type="BOOLEAN"/>
+            <column name="task_url" type="VARCHAR(255)"/>
+            <column name="email" type="VARCHAR(255)"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="candidate" baseColumnNames="id"
+                referencedTableName="users" referencedColumnNames="id"
+                constraintName="fk_candidate_users"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 3. PERSONNEL                                              -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-03-create-personnel" author="SammaErdogan">
+        <createTable tableName="personnel">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(50)"/>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="VARCHAR(255)"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="personnel" baseColumnNames="id"
+                referencedTableName="users" referencedColumnNames="id"
+                constraintName="fk_personnel_users"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 4. APPLICATION                                            -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-1" author="alperengoncu">
+        <createTable tableName="application">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="created_at" type="DATETIME"/>
+            <column name="updated_at" type="DATETIME"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="candidates" type="BIGINT[]">
+                <constraints nullable="true"/>
+            </column>
+            <column name="application_title" type="VARCHAR(255)"/>
+            <column name="application_status" type="VARCHAR(255)"/>
+            <column name="application_date" type="DATETIME"/>
+            <column name="application_type" type="BIGINT"/>
+            <column name="application_details" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 5. EVALUATION                                             -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-05-create-evaluation" author="SammaErdogan">
+        <createTable tableName="evaluation">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="title" type="VARCHAR(255)"/>
+            <column name="topic" type="VARCHAR(255)"/>
+            <column name="description" type="VARCHAR(1024)"/>
+            <column name="candidate_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 6. EVALUATION_ITEM                                        -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-06-create-evaluation-item" author="SammaErdogan">
+        <createTable tableName="evaluation_item">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="evaluation_id" type="BIGINT"/>
+            <column name="title" type="VARCHAR(255)"/>
+            <column name="evaluation_question" type="VARCHAR(1024)"/>
+            <column name="description" type="VARCHAR(1024)"/>
+            <column name="expected_result" type="VARCHAR(1024)"/>
+            <column name="max_score" type="INT"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="evaluation_item" baseColumnNames="evaluation_id"
+                referencedTableName="evaluation" referencedColumnNames="id"
+                constraintName="fk_eval_item_evaluation"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 7. EXAM                                                   -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-07-create-exam" author="SammaErdogan">
+        <createTable tableName="exam">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="type" type="VARCHAR(50)"/>
+            <column name="total_score" type="INT"/>
+            <column name="duration" type="INT"/>
+            <column name="exam_description" type="VARCHAR(1024)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 8. QUESTION_GROUP                                         -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-08-create-question-group" author="SammaErdogan">
+        <createTable tableName="question_group">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 9. QUESTION                                               -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-09-create-question" author="SammaErdogan">
+        <createTable tableName="question">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="question_text" type="VARCHAR(1024)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="question_point" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="question_group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="question_type" type="VARCHAR(100)"/>
+            <column name="difficulty" type="VARCHAR(50)"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="question" baseColumnNames="question_group_id"
+                                 referencedTableName="question_group" referencedColumnNames="id"
+                                 constraintName="fk_question_group" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 10. ANSWER                                                -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-10-create-answer" author="SammaErdogan">
+        <createTable tableName="answer">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="question_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="answer_text" type="VARCHAR(1024)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_correct" type="BOOLEAN"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="answer" baseColumnNames="question_id"
+                                 referencedTableName="question" referencedColumnNames="id"
+                                 constraintName="fk_answer_question" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 11. EXAM_ASSIGN                                           -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-11-create-exam-assign" author="SammaErdogan">
+        <createTable tableName="exam_assign">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="exam_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="candidate_id" type="BIGINT"/>
+            <column name="due_date" type="DATE"/>
+            <column name="is_completed" type="BOOLEAN"/>
+            <column name="score" type="INT"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="exam_assign" baseColumnNames="exam_id"
+                                 referencedTableName="exam" referencedColumnNames="id"
+                                 constraintName="fk_examassign_exam" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="exam_assign" baseColumnNames="candidate_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_examassign_user" onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 12. EXAM_ASSIGN_ANSWER (join table)                       -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-12-create-exam-assign-answer" author="SammaErdogan">
+        <createTable tableName="exam_assign_answer">
+            <column name="exam_assign_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="answer_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="exam_assign_answer"
+                       columnNames="exam_assign_id,answer_id"
+                       constraintName="pk_exam_assign_answer"/>
+
+        <addForeignKeyConstraint baseTableName="exam_assign_answer" baseColumnNames="exam_assign_id"
+                                 referencedTableName="exam_assign" referencedColumnNames="id"
+                                 constraintName="fk_eaa_examassign" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="exam_assign_answer" baseColumnNames="answer_id"
+                                 referencedTableName="answer" referencedColumnNames="id"
+                                 constraintName="fk_eaa_answer" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 13. CANDIDATE_ANSWER                                      -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-13-create-candidate-answer" author="SammaErdogan">
+        <createTable tableName="candidate_answer">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="candidate_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="exam_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="question_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="answer_id" type="BIGINT"/>
+            <column name="is_selected" type="BOOLEAN"/>
+            <column name="text_answer" type="VARCHAR(1024)"/>
+        </createTable>
+
+        <createIndex tableName="candidate_answer" indexName="idx_candidate_answer_candidate">
+            <column name="candidate_id"/>
+        </createIndex>
+        <createIndex tableName="candidate_answer" indexName="idx_candidate_answer_exam">
+            <column name="exam_id"/>
+        </createIndex>
+        <createIndex tableName="candidate_answer" indexName="idx_candidate_answer_question">
+            <column name="question_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseTableName="candidate_answer" baseColumnNames="candidate_id"
+                                 referencedTableName="candidate" referencedColumnNames="id"
+                                 constraintName="fk_ca_candidate" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="candidate_answer" baseColumnNames="exam_id"
+                                 referencedTableName="exam" referencedColumnNames="id"
+                                 constraintName="fk_ca_exam" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="candidate_answer" baseColumnNames="question_id"
+                                 referencedTableName="question" referencedColumnNames="id"
+                                 constraintName="fk_ca_question" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="candidate_answer" baseColumnNames="answer_id"
+                                 referencedTableName="answer" referencedColumnNames="id"
+                                 constraintName="fk_ca_answer" onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 14. EVALUATION_ITEM_RESULT                                -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-14-create-evaluation-item-result" author="SammaErdogan">
+        <createTable tableName="evaluation_item_result">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="evaluation_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="evaluation_item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="candidate_id" type="BIGINT"/>
+            <column name="personnel_id" type="BIGINT"/>
+            <column name="candidate_answer" type="VARCHAR(1024)"/>
+            <column name="result" type="INT"/>
+            <column name="note" type="VARCHAR(1024)"/>
+            <column name="evaluation_question" type="VARCHAR(1024)"/>
+            <column name="expected_answer" type="TEXT"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="evaluation_item_result" baseColumnNames="evaluation_id"
+                                 referencedTableName="evaluation" referencedColumnNames="id"
+                                 constraintName="fk_eir_evaluation" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="evaluation_item_result" baseColumnNames="evaluation_item_id"
+                                 referencedTableName="evaluation_item" referencedColumnNames="id"
+                                 constraintName="fk_eir_evalitem" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="evaluation_item_result" baseColumnNames="candidate_id"
+                                 referencedTableName="candidate" referencedColumnNames="id"
+                                 constraintName="fk_eir_candidate" onDelete="SET NULL"/>
+
+        <addForeignKeyConstraint baseTableName="evaluation_item_result" baseColumnNames="personnel_id"
+                                 referencedTableName="personnel" referencedColumnNames="id"
+                                 constraintName="fk_eir_personnel" onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 15. SCORE_EVALUATION_RESULT                               -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-15-create-score-evaluation-result" author="SammaErdogan">
+        <createTable tableName="score_evaluation_result">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="evaluation_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="candidate_id" type="BIGINT"/>
+            <column name="personnel_id" type="BIGINT"/>
+            <column name="note" type="VARCHAR(1024)"/>
+            <column name="score" type="INT"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="score_evaluation_result" baseColumnNames="evaluation_id"
+                                 referencedTableName="evaluation" referencedColumnNames="id"
+                                 constraintName="fk_ser_evaluation" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="score_evaluation_result" baseColumnNames="candidate_id"
+                                 referencedTableName="candidate" referencedColumnNames="id"
+                                 constraintName="fk_ser_candidate" onDelete="SET NULL"/>
+
+        <addForeignKeyConstraint baseTableName="score_evaluation_result" baseColumnNames="personnel_id"
+                                 referencedTableName="personnel" referencedColumnNames="id"
+                                 constraintName="fk_ser_personnel" onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 16. TOPIC                                                 -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-16-create-topic" author="SammaErdogan">
+        <createTable tableName="topic">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 17. QUESTION_TOPIC                                        -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-17-create-question-topic" author="SammaErdogan">
+        <createTable tableName="question_topic">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="question_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="topic_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="question_topic" baseColumnNames="question_id"
+                                 referencedTableName="question" referencedColumnNames="id"
+                                 constraintName="fk_qt_question" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="question_topic" baseColumnNames="topic_id"
+                                 referencedTableName="topic" referencedColumnNames="id"
+                                 constraintName="fk_qt_topic" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 18. MEETING                                               -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-18-create-meeting" author="SammaErdogan">
+        <createTable tableName="meeting">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="meeting_date" type="TIMESTAMP"/>
+            <column name="meeting_url" type="VARCHAR(255)"/>
+            <column name="meeting_note" type="VARCHAR(1024)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 19. MEETING_USERS                                         -->
+    <!-- ========================================================= -->
+    <changeSet id="20250801-19-create-meeting-users" author="SammaErdogan">
+        <createTable tableName="meeting_users">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="meeting_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="meeting_users" baseColumnNames="user_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_mu_user" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="meeting_users" baseColumnNames="meeting_id"
+                                 referencedTableName="meeting" referencedColumnNames="id"
+                                 constraintName="fk_mu_meeting" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 20. LABELS                                                -->
+    <!-- ========================================================= -->
+    <changeSet id="20250804-20-create-labels" author="SammaErdogan">
+        <createTable tableName="labels">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+            <!-- Domain -->
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 21. QUESTION_LABELS (join table)                          -->
+    <!-- ========================================================= -->
+    <changeSet id="20250804-21-create-question-labels" author="SammaErdogan">
+        <createTable tableName="question_labels">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="question_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- BaseEntity -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="question_labels" baseColumnNames="question_id"
+                                 referencedTableName="question" referencedColumnNames="id"
+                                 constraintName="fk_ql_question" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="question_labels" baseColumnNames="label_id"
+                                 referencedTableName="labels" referencedColumnNames="id"
+                                 constraintName="fk_ql_label" onDelete="CASCADE"/>
+
+        <addUniqueConstraint tableName="question_labels"
+                             columnNames="question_id,label_id"
+                             constraintName="uq_question_label"/>
+
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 22. DROP LABEL COLUMN FROM QUESTION                       -->
+    <!-- ========================================================= -->
+
+    <changeSet id="20250804-22-drop-label-from-question" author="SammaErdogan">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="question" columnName="label"/>
+        </preConditions>
+        <dropColumn tableName="question" columnName="label"/>
+    </changeSet>
+
+        <!-- ========================================================= -->
+        <!-- 23. EVALUATION_GROUP                                      -->
+        <!-- ========================================================= -->
+<changeSet id="20250801-24-create-evaluation-group" author="SuraDogan">
+<createTable tableName="evaluation_group">
+    <column name="id" type="BIGINT" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+    </column>
+    <!-- BaseEntity -->
+    <column name="created_at" type="TIMESTAMP"/>
+    <column name="updated_at" type="TIMESTAMP"/>
+    <column name="created_by" type="VARCHAR(255)"/>
+    <column name="updated_by" type="VARCHAR(255)"/>
+    <column name="version" type="INT"/>
+    <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+    <!-- Domain -->
+    <column name="name" type="VARCHAR(255)">
+        <constraints nullable="false"/>
+    </column>
+</createTable>
+</changeSet>
+
+        <!-- ========================================================= -->
+        <!-- 24. ADD EVALUATION_GROUP_ID TO EVALUATION                 -->
+        <!-- ========================================================= -->
+<changeSet id="20250801-25-add-evaluation-group-id-to-evaluation" author="SuraDogan">
+<addColumn tableName="evaluation">
+    <column name="evaluation_group_id" type="BIGINT">
+        <constraints foreignKeyName="fk_evaluation_evaluation_group"
+                     referencedTableName="evaluation_group"
+                     referencedColumnNames="id"/>
+    </column>
+</addColumn>
+</changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 25. ADD EVALUATION_GROUP                                  -->
+    <!-- ========================================================= -->
+
+    <changeSet id="20250814-26-add-evaluationitem-group" author="SuraDogan">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="evaluation_item" columnName="evaluation_group_id"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="evaluation_item">
+            <column name="evaluation_group_id" type="BIGINT"/>
+        </addColumn>
+
+        <createIndex tableName="evaluation_item" indexName="idx_evalitem_group">
+            <column name="evaluation_group_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="evaluation_item"
+                baseColumnNames="evaluation_group_id"
+                referencedTableName="evaluation_group"
+                referencedColumnNames="id"
+                constraintName="fk_evalitem_group"
+                onDelete="SET NULL"/>
+    </changeSet>
+    <!-- ========================================================= -->
+    <!-- 26. CREATE EVALUATION_ITEM_LIST_TABLE                                -->
+    <!-- ========================================================= -->
+
+    <changeSet id="create-evaluation-item-list-table" author="SuraDogan">
+        <createTable tableName="evaluation_item_list">
+
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="evaluation_item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="evaluation_group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+
+
+    <!-- ========================================================= -->
+    <!-- 27. CREATE QUESTION_EXAM_LIST_TABLE                                -->
+    <!-- ========================================================= -->
+
+          <changeSet id="20250804-23-create-question-exam-list" author="AlperenGoncu">
+             <createTable tableName="question_exam_list">
+                 <column name="id" type="BIGINT" autoIncrement="true">
+                     <constraints primaryKey="true" nullable="false"/>
+                 </column>
+                 <column name="question_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="exam_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- BaseEntity alanları -->
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+
+        <!-- Foreign key kısıtları (varsayım: question ve exam tabloları mevcut) -->
+        <addForeignKeyConstraint baseTableName="question_exam_list" baseColumnNames="question_id"
+                                 referencedTableName="question" referencedColumnNames="id"
+                                 constraintName="fk_qel_question" onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="question_exam_list" baseColumnNames="exam_id"
+                                 referencedTableName="exam" referencedColumnNames="id"
+                                 constraintName="fk_qel_exam" onDelete="CASCADE"/>
+
+        <!-- Benzersizlik kısıtı: bir question-exam çifti sadece bir kez olabilir -->
+        <addUniqueConstraint tableName="question_exam_list"
+                             columnNames="question_id,exam_id"
+                             constraintName="uq_question_exam"/>
+    </changeSet>
+
+    <changeSet id="create-user-cv-table" author="alp">
+    <createTable tableName="user_cv">
+        <column name="id" type="BIGINT" autoIncrement="true">
+            <constraints primaryKey="true" nullable="false"/>
+        </column>
+        <column name="user_id" type="BIGINT"/>
+        <column name="file_path" type="VARCHAR(255)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="created_at" type="TIMESTAMP"/>
+        <column name="updated_at" type="TIMESTAMP"/>
+        <column name="created_by" type="VARCHAR(255)"/>
+        <column name="updated_by" type="VARCHAR(255)"/>
+        <column name="version" type="INT"/>
+        <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+    </createTable>
+    </changeSet>
+
+
+    <!-- ========================================================= -->
+    <!-- 27. CREATE APPLICATION-CANDIDATES-TABLE                   -->
+    <!-- ========================================================= -->
+
+    <changeSet id="create-application-candidates-table" author="alperengoncu">
+        <createTable tableName="application_candidates">
+            <column name="application_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_app_cand_app" references="application(id)"/>
+            </column>
+            <column name="candidates" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="application_candidates" columnNames="application_id, candidates"/>
+    </changeSet>
+
+    <!-- ========================================================= -->
+    <!-- 28. CREATE APPLICATION-TYPE-TABLE                         -->
+    <!-- ========================================================= -->
+
+    <changeSet id="create-application-type-table" author="alperen">
+        <createTable tableName="application_type">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="type_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="version" type="INT"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+    </changeSet>
+
+        <!-- ========================================================= -->
+        <!-- 29. MeetingId for EvaluationItemResult                    -->
+        <!-- ========================================================= -->
+
+    <changeSet id="20250904-29-add-meeting-id-to-eir" author="AlperenGoncu">
+        <addColumn tableName="evaluation_item_result">
+            <column name="meeting_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- (Opsiyonel) 30. meeting_id için FK -->
+    <changeSet id="20250904-30-add-fk-eir-meeting" author="AlperenGoncu">
+        <addForeignKeyConstraint
+                baseTableName="evaluation_item_result"
+                baseColumnNames="meeting_id"
+                referencedTableName="meeting"
+                referencedColumnNames="id"
+                constraintName="fk_eir_meeting"
+                onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- (Opsiyonel) 31. meeting_id index -->
+    <changeSet id="20250904-31-index-eir-meeting-id" author="AlperenGoncu">
+        <createIndex tableName="evaluation_item_result" indexName="idx_eir_meeting_id">
+            <column name="meeting_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20240522-create-evaluation-group-map" author="gemini">
+        <createTable tableName="evaluation_group_map">
+            <column name="evaluation_item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="evaluation_group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="evaluation_group_map"
+                                 baseColumnNames="evaluation_item_id"
+                                 constraintName="fk_eval_item_map_item"
+                                 referencedTableName="evaluation_item"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="evaluation_group_map"
+                                 baseColumnNames="evaluation_group_id"
+                                 constraintName="fk_eval_item_map_group"
+                                 referencedTableName="evaluation_group"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+
+        <addUniqueConstraint tableName="evaluation_group_map"
+                             columnNames="evaluation_item_id, evaluation_group_id"
+                             constraintName="uq_evaluation_group_map_pair"/>
+    </changeSet>
+    <!-- CANDIDATE tablosuna 'accepted' sütunu ekler -->
+    <changeSet id="20260210-01-add-accepted-to-candidate" author="canan">
+        <addColumn tableName="candidate">
+            <column name="accepted" type="BOOLEAN">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- EXAM_ASSIGN tablosuna 'started_at' sütunu ekler (internet kesintisine dayanıklı sınav için) -->
+    <changeSet id="20260216-01-add-started-at-to-exam-assign" author="gemini">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="exam_assign" columnName="started_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="exam_assign">
+            <column name="started_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

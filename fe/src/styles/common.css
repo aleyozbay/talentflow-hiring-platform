@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+:root {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.react-confirm-alert-overlay {
+  backdrop-filter: none !important; /* Bulanıklığı kaldırır */
+  background: rgba(0, 0, 0, 0.5) !important; /* Yarı saydam arka plan */
+}
+
+.react-confirm-alert-button-group > button {
+  background: #2563eb !important;
+  border: 1px solid #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+.react-confirm-alert-button-group {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 8px;
+}
+
+.react-confirm-alert-button-group > button:last-child {
+  background: #9ca3af !important;
+  border: 1px solid #6b7280 !important;
+  color: #ffffff !important;
+}
+
+.react-confirm-alert-button-group > button:hover {
+  background: #1d4ed8 !important;
+}
+
+.react-confirm-alert-button-group > button:last-child:hover {
+  background: #6b7280 !important;
+}
+
+.react-confirm-alert-button-group > button:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.pageSize-select {
+  accent-color: #6D28D9;
+}
+
+.pageSize-select option {
+  background-color: white;
+  color: #6D28D9;
+}
+
+.pageSize-select option:hover {
+  background-color: #6D28D9;
+  color: white;
+}
+
+.pageSize-select option:checked {
+  background-color: #6D28D9;
+  color: white;
+}
+
+/* Tüm butonlar - cursor pointer */
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+button[disabled] {
+  cursor: not-allowed;
+}
+
+a,
+[role="button"],
+[type="button"],
+[type="submit"],
+[type="reset"] {
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+select,
+label {
+  cursor: pointer;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled,
+input[disabled],
+select[disabled],
+textarea[disabled] {
+  cursor: not-allowed;
+}
+
+[onclick],
+.clickable,
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.loading,
+[aria-busy="true"] {
+  cursor: wait;
+}
+
+[draggable="true"] {
+  cursor: move;
+}
+
+/* Resize edilebilir elementler */
+textarea {
+  cursor: text;
+}
+
+textarea:not([resize="none"]) {
+  cursor: text;
+}
+
+::selection {
+  background: #ddd6fe;
+  color: #3b0764;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+* {
+  scrollbar-color: #c4b5fd #f8fafc;
+  scrollbar-width: thin;
+}

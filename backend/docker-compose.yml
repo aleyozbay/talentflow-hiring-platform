@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: talentflow-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-talentflow}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - talentflow_data:/var/lib/postgresql/data
+
+volumes:
+  talentflow_data:
